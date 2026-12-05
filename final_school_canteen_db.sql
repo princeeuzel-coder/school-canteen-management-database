@@ -1,9 +1,4 @@
--- ============================================================
--- SCHOOL CANTEEN MANAGEMENT DATABASE
--- Database: school_canteen_db
--- MySQL / MariaDB compatible (XAMPP phpMyAdmin)
--- Contains 15 tables and sample data for 43 students.
--- ============================================================
+
 
 CREATE DATABASE IF NOT EXISTS school_canteen_db
     CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -226,9 +221,7 @@ CREATE TABLE order_discounts (
         ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
--- ============================================================
--- SAMPLE DATA
--- ============================================================
+
 
 -- Departments / sections
 INSERT INTO departments (department_name, year_level, section, adviser) VALUES
@@ -423,54 +416,3 @@ INSERT INTO stock_movements (product_id,staff_id,movement_type,quantity,remarks)
 (5,4,'OUT',1,'Sample sales: iced tea'),
 (6,4,'OUT',1,'Sample sales: banana');
 
--- ============================================================
--- CHECK QUERIES (run these after import)
--- ============================================================
-
--- Verify all 15 tables:
-SHOW TABLES;
-
--- Verify student count (expected: 43):
-SELECT COUNT(*) AS total_students FROM students;
-
--- Count students per section:
-SELECT d.section, COUNT(s.student_id) AS student_count
-FROM departments d
-LEFT JOIN students s ON s.department_id = d.department_id
-GROUP BY d.department_id, d.section
-ORDER BY d.department_id;
-
--- Product stock:
-SELECT p.product_name, p.price, i.quantity, i.reorder_level
-FROM products p
-JOIN inventory i ON i.product_id = p.product_id
-ORDER BY p.product_id;
-
--- Sample sales total (expected: 279.75):
-SELECT SUM(amount_paid) AS total_paid_sales
-FROM payments
-WHERE payment_status = 'Paid';
-
--- Low stock products:
-SELECT p.product_name, i.quantity, i.reorder_level
-FROM products p
-JOIN inventory i ON i.product_id = p.product_id
-WHERE i.quantity <= i.reorder_level;
-
--- Student purchase history:
-SELECT c.customer_name, o.order_date, p.product_name,
-       oi.quantity, oi.subtotal, o.total_amount
-FROM customers c
-JOIN orders o ON o.customer_id = c.customer_id
-JOIN order_items oi ON oi.order_id = o.order_id
-JOIN products p ON p.product_id = oi.product_id
-ORDER BY o.order_date DESC, o.order_id;
-
--- Daily sales summary:
-SELECT DATE(order_date) AS sales_date,
-       COUNT(*) AS completed_orders,
-       SUM(total_amount) AS sales_total
-FROM orders
-WHERE order_status = 'Completed'
-GROUP BY DATE(order_date)
-ORDER BY sales_date;
